@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0b0b0d" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f5f5f7">
 <title>Orbit Radio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -15,7 +15,7 @@
    PICTURE: the now-playing card with a coloured channel art square
    COLOUR and TYPE: white/graphite with one coral accent; auto dark mode for night driving; Inter Tight + Inter
    LAYOUT: search, now playing, favourites row, channel grid */
-:root{color-scheme:light dark;--bg:light-dark(#f5f5f7,#0b0b0d);--card:light-dark(#ffffff,#17171a);--ink:light-dark(#111113,#f2f2f4);--mute:light-dark(#6e6e76,#9a9aa3);--line:light-dark(#e6e6ea,#26262b);--chip:light-dark(#ececf0,#222227);--acc:#ff4d3d;--sh:light-dark(0 1px 2px #0000000d,0 1px 2px #0000);--sh2:light-dark(0 12px 40px -12px #00000026,0 12px 40px -12px #000a)}
+:root{color-scheme:light;--bg:#f5f5f7;--card:#ffffff;--ink:#111113;--mute:#6e6e76;--line:#e6e6ea;--chip:#ececf0;--acc:#ff4d3d;--sh:0 1px 2px #0000000d;--sh2:0 12px 40px -12px #00000026}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased}
 .wrap{max-width:980px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) max(4vw,18px) max(40px,env(safe-area-inset-bottom))}
@@ -43,6 +43,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:14px;ma
 .btn svg{width:20px;height:20px;fill:currentColor}
 .btn.big{height:60px;width:60px;border-radius:50%;background:var(--ink);color:var(--bg)}
 .btn.big svg{width:26px;height:26px}
+.btn.fav{background:var(--acc);color:#fff}
 .btn.fav[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc)}
 .vol{display:flex;align-items:center;gap:8px;margin-left:auto;color:var(--mute)}
 .vol input{width:130px;accent-color:var(--ink)}
@@ -95,7 +96,7 @@ h2#slh{font:600 13px Inter,sans-serif;color:var(--mute);letter-spacing:0;margin:
       <button class="btn" id="next" aria-label="Next channel"><svg viewBox="0 0 24 24"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg></button>
       <button class="btn" id="alt" aria-label="Try another station on this channel">Other station</button>
       <button class="btn" id="cast" aria-label="Play on wireless speakers" hidden><svg viewBox="0 0 24 24"><path d="M6 22h12l-6-6zM21 3H3a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4v-2H3V5h18v12h-4v2h4a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2z"/></svg>Speakers</button>
-      <button class="btn fav" id="fav" aria-pressed="false" aria-label="Save this station to favourites"><svg viewBox="0 0 24 24"><path d="M12 21 10.6 19.7C5.4 15 2 12 2 8.4 2 5.4 4.4 3 7.4 3c1.7 0 3.4.8 4.6 2.1C13.2 3.8 14.9 3 16.6 3 19.6 3 22 5.4 22 8.4c0 3.6-3.4 6.6-8.6 11.3z"/></svg><span id="favl">Save</span></button>
+      <button class="btn fav" id="fav" aria-pressed="false" aria-label="Save this station to favourites"><svg viewBox="0 0 24 24"><path d="M12 21 10.6 19.7C5.4 15 2 12 2 8.4 2 5.4 4.4 3 7.4 3c1.7 0 3.4.8 4.6 2.1C13.2 3.8 14.9 3 16.6 3 19.6 3 22 5.4 22 8.4c0 3.6-3.4 6.6-8.6 11.3z"/></svg><span id="favl">Add to favourites</span></button>
       <label class="vol"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4z"/></svg><input id="vol" type="range" min="0" max="1" step="0.01" value="0.9" aria-label="Volume"></label>
     </div>
   </section>
@@ -174,7 +175,7 @@ function paint(){
   $('console').style.setProperty('--c',searchMode?'#5a4f8f':ch?ch.c:'#8e8e96');
   const s=stations[si];
   $('st').textContent=s?s.name:(ch?'Tuning…':'Tap any preset below');
-  const sv=isFav(s);$('fav').setAttribute('aria-pressed',sv?'true':'false');$('favl').textContent=sv?'Saved':'Save';
+  const sv=isFav(s);$('fav').setAttribute('aria-pressed',sv?'true':'false');$('favl').textContent=sv?'In favourites':'Add to favourites';
   $('slh').textContent=searchMode?`Results for “${searchMode}”`:cur===FAVCH?'Your favourites':'Stations on this channel';
   $('strip').innerHTML=stations.length?stations.map((s,i)=>`<button class="pill${isFav(s)?' saved':''}" data-i="${i}" aria-current="${i===si}">${esc(s.name)}</button>`).join(''):`<span class="status">${ch?'Looking for stations…':'No channel playing yet'}</span>`;
   const groups=['All','My Mix','News','More'];
@@ -252,7 +253,7 @@ $('sf').addEventListener('submit',async e=>{
   searchMode=term;stations=[];paint();status('Searching…');
   const res=clean(await api(`/json/stations/search?name=${q(term)}&order=votes&reverse=true&hidebroken=true&limit=25`));
   stations=res;si=0;tries=0;paint();
-  status(res.length?`${res.length} found. Tap one to play, then Save it`:'Nothing found. Try another name, like a city or call letters.');
+  status(res.length?`${res.length} found. Tap one to play, then tap ♥ Add to favourites`:'Nothing found. Try another name, like a city or call letters.');
 });
 document.addEventListener('keydown',e=>{
   if(e.target.tagName==='INPUT')return;
