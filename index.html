@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -276,7 +276,9 @@ function skip(){if(!stations.length)return;const s=stations[si];
   if(s&&s.alt&&ai<s.alt.length){status('Trying a backup server…');playStation(si,ai+1);return}tries++;if(tries>=stations.length){status('Nothing on this channel is answering. Check your connection.');want=false;au.pause();tries=0;return}status('Switching to the next station…');playStation((si+1)%stations.length);}
 au.addEventListener('playing',()=>{setPlayingUI(true)});
 au.addEventListener('pause',()=>setPlayingUI(false));
-au.addEventListener('error',()=>{if(au.getAttribute('src')&&want)skip()});
+const DBG=/debug/.test(location.search);const dlog=t=>{if(DBG){const d=$('dbg')||Object.assign(document.body.appendChild(document.createElement('pre')),{id:'dbg',style:'position:fixed;left:0;right:0;bottom:0;max-height:40vh;overflow:auto;margin:0;padding:8px;font:11px/1.3 monospace;background:#000c;color:#9f9;z-index:99'});d.textContent=new Date().toISOString().slice(11,19)+' '+t+'\n'+d.textContent}};
+au.addEventListener('error',()=>{dlog('error code '+(au.error&&au.error.code)+' '+au.currentSrc);if(au.getAttribute('src')&&want)skip()});
+['loadstart','playing','stalled','waiting'].forEach(e=>au.addEventListener(e,()=>dlog(e+' '+au.currentSrc.slice(0,60))));
 function step(d){
   const i=cur?CH.indexOf(cur):-1;
   tune(CH[(i+d+CH.length)%CH.length]);
