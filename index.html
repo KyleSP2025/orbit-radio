@@ -218,7 +218,7 @@ function clean(list){
 }
 function paint(){
   const ch=cur;
-  $('num').innerHTML=searchMode?artOf('search'):ch?(ch===FAVCH?(stations[si]?artForFav(stations[si]):artOf('fav'))+'<span class="n">♥</span>':artOf(ch.id)+`<span class="n">${ch.n}</span>`):'♪';$('eb').textContent=searchMode?'Search result':ch?(ch===FAVCH?'From your favourites':'Channel '+ch.n):'Ready';
+  $('num').innerHTML=searchMode?artOf('search'):ch?(ch===FAVCH?(stations[si]?artForFav(stations[si]):artOf('fav')):artOf(ch.id)):'♪';$('eb').textContent=searchMode?'Search result':ch?(ch===FAVCH?'From your favourites':'Now playing'):'Ready';
   $('name').textContent=searchMode?'Search':ch?ch.name:'Pick a channel';
   $('console').style.setProperty('--c',searchMode?'#5a4f8f':ch?ch.c:'#8e8e96');
   const s=stations[si];
@@ -230,7 +230,7 @@ function paint(){
   $('filters').innerHTML=groups.map(g=>`<button class="pill" data-f="${g}" aria-current="${g===filter}">${g}</button>`).join('');
   $('favs').innerHTML=favs.length?favs.map((f,i)=>`<button class="ft" style="--c:${esc(f.c||'#b8433b')}" data-fv="${i}" aria-current="${cur===FAVCH&&si===i}"><span class="art">${artForFav(f)}<span class="h">♥</span></span><b>${esc(f.name)}</b><small>${esc(f.ch||'Saved station')}</small></button>`).join(''):'<p class="empty">Play any station, then tap Save. Search finds 30,000+ more.</p>';
 const shown=CH.filter(c=>filter==='All'||c.g===filter);
-  $('grid').innerHTML=shown.length?shown.map(c=>`<button class="tile" style="--c:${c.c}" data-c="${c.id}" aria-current="${cur&&cur.id===c.id&&!searchMode}"><b>${artOf(c.id)}<i style="position:relative;font-style:normal;text-shadow:0 1px 6px #000">${c.n}</i></b><span>${esc(c.name)}<small>${esc(c.sub)}</small></span></button>`).join(''):'';
+  $('grid').innerHTML=shown.length?shown.map(c=>`<button class="tile" style="--c:${c.c}" data-c="${c.id}" aria-current="${cur&&cur.id===c.id&&!searchMode}"><b>${artOf(c.id)}</b><span>${esc(c.name)}<small>${esc(c.sub)}</small></span></button>`).join(''):'';
 }
 function setPlayingUI(on){
   document.body.classList.toggle('playing',on);
